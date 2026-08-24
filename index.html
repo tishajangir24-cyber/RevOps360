@@ -1,0 +1,1014 @@
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>RevOps360 | Sales Pipeline & Revenue Forecasting</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+    <style>
+      :root {
+        --navy: #0b1f33;
+        --blue: #1769aa;
+        --light-blue: #eaf4ff;
+        --green: #198754;
+        --orange: #f59e0b;
+        --red: #dc3545;
+        --purple: #6f42c1;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --bg: #f5f7fa;
+        --white: #ffffff;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        background: linear-gradient(135deg, #0b1f33, #123d63);
+        color: white;
+        padding: 28px 5%;
+      }
+
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 30px;
+      }
+
+      .brand p {
+        margin: 7px 0 0;
+        color: #cbd9e8;
+      }
+
+      .status {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 9px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 1450px;
+        margin: 25px auto 50px;
+      }
+
+      .notice {
+        background: #fff8e6;
+        border: 1px solid #f5d48a;
+        color: #6b4f00;
+        padding: 13px 16px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      select,
+      button {
+        padding: 10px 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: white;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      button {
+        background: var(--navy);
+        color: white;
+        border: none;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        padding: 20px;
+      }
+
+      .kpi-title {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .kpi-value {
+        font-size: 27px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .kpi-sub {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .section-title {
+        margin: 28px 0 14px;
+        font-size: 20px;
+        color: var(--navy);
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+
+      .full {
+        grid-column: 1/-1;
+      }
+
+      .chart-box {
+        height: 350px;
+        position: relative;
+      }
+
+      .alerts {
+        display: grid;
+        gap: 10px;
+      }
+
+      .alert {
+        padding: 13px 15px;
+        border-radius: 9px;
+        border-left: 5px solid;
+        background: #fafafa;
+      }
+
+      .alert.high {
+        border-color: var(--red);
+      }
+
+      .alert.medium {
+        border-color: var(--orange);
+      }
+
+      .alert.low {
+        border-color: var(--green);
+      }
+
+      .alert strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .scenario-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .scenario {
+        padding: 18px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+      }
+
+      .scenario h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .scenario-value {
+        font-size: 25px;
+        font-weight: bold;
+        color: var(--navy);
+      }
+
+      .scenario small {
+        color: var(--muted);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        background: #f8fafc;
+        color: var(--navy);
+      }
+
+      .badge {
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .badge.red {
+        background: #fde8eb;
+        color: #b42333;
+      }
+
+      .badge.orange {
+        background: #fff0d2;
+        color: #9a6200;
+      }
+
+      .badge.green {
+        background: #e7f6ed;
+        color: #14733d;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 25px 10px;
+        border-top: 1px solid var(--border);
+        margin-top: 40px;
+      }
+
+      @media (max-width: 1100px) {
+        .kpi-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 750px) {
+        .header-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .kpi-grid,
+        .dashboard-grid,
+        .scenario-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .full {
+          grid-column: auto;
+        }
+
+        .container {
+          width: 94%;
+        }
+      }
+
+      @media print {
+        header {
+          color: black;
+          background: white;
+          border-bottom: 2px solid #000;
+        }
+
+        .filters,
+        button {
+          display: none;
+        }
+
+        body {
+          background: white;
+        }
+
+        .card {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <h1>RevOps360</h1>
+          <p>Sales Pipeline & Revenue Forecasting Suite</p>
+        </div>
+
+        <div class="status">Interactive Demo • Synthetic Pipeline Data</div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="notice">
+        <strong>Demo Dashboard:</strong>
+        This dashboard uses synthetic pipeline data created for the RevOps360
+        internship project. Forecast outputs demonstrate the analytics workflow
+        and are not connected to a live CRM.
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filters">
+        <select id="regionFilter">
+          <option value="All">All Regions</option>
+          <option value="North">North</option>
+          <option value="South">South</option>
+          <option value="East">East</option>
+          <option value="West">West</option>
+        </select>
+
+        <select id="viewFilter">
+          <option value="region">View by Region</option>
+          <option value="team">View by Team</option>
+          <option value="rep">View by Rep</option>
+        </select>
+
+        <select id="quarterFilter">
+          <option value="All">All Quarters</option>
+          <option value="2025-Q2">2025-Q2</option>
+          <option value="2025-Q3">2025-Q3</option>
+          <option value="2025-Q4">2025-Q4</option>
+          <option value="2026-Q1">2026-Q1</option>
+          <option value="2026-Q2">2026-Q2</option>
+        </select>
+
+        <button onclick="window.print()">Export / Print PDF</button>
+      </div>
+
+      <!-- KPI SECTION -->
+      <h2 class="section-title">Executive KPI Overview</h2>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">Total Opportunities</div>
+          <div class="kpi-value" id="totalOpps">1,400</div>
+          <div class="kpi-sub">Pipeline opportunities</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Win Rate</div>
+          <div class="kpi-value" id="winRate">31.2%</div>
+          <div class="kpi-sub">Won ÷ eligible closed opportunities</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Average Deal Size</div>
+          <div class="kpi-value" id="avgDeal">$18,418</div>
+          <div class="kpi-sub">Average closed-won deal</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Average Sales Cycle</div>
+          <div class="kpi-value">68.7 days</div>
+          <div class="kpi-sub">Average opportunity duration</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Total Won Revenue</div>
+          <div class="kpi-value">$4.22M</div>
+          <div class="kpi-sub">Closed-won revenue</div>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <h2 class="section-title">Forecast Alerts</h2>
+
+      <div class="card">
+        <div class="alerts">
+          <div class="alert high">
+            <strong>LATAM / Regional Risk</strong>
+            Forecast is below the expected performance threshold. Review open
+            pipeline coverage and stalled opportunities.
+          </div>
+
+          <div class="alert medium">
+            <strong>Proposal Stage Bottleneck</strong>
+            Average duration is above the 15-day benchmark. Consider faster
+            pricing and legal approvals.
+          </div>
+
+          <div class="alert low">
+            <strong>Pipeline Coverage</strong>
+            Overall pipeline remains sufficient for the base forecast.
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN DASHBOARD -->
+      <h2 class="section-title">Pipeline Performance</h2>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h3>Performance vs Quota</h3>
+          <div class="chart-box">
+            <canvas id="quotaChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Forecast vs Actual</h3>
+          <div class="chart-box">
+            <canvas id="forecastChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card full">
+          <h3>Sales Funnel</h3>
+          <div class="chart-box">
+            <canvas id="funnelChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Lead Source Win Rate</h3>
+          <div class="chart-box">
+            <canvas id="sourceChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Stage Bottleneck Analysis</h3>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Open Opportunities</th>
+                  <th>Avg Duration</th>
+                  <th>Benchmark</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td>Qualification</td>
+                  <td>310</td>
+                  <td>10.2 days</td>
+                  <td>12 days</td>
+                  <td>
+                    <span class="badge green">Healthy</span>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Proposal</td>
+                  <td>222</td>
+                  <td>16.9 days</td>
+                  <td>15 days</td>
+                  <td>
+                    <span class="badge red">Bottleneck</span>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>Negotiation</td>
+                  <td>145</td>
+                  <td>13.1 days</td>
+                  <td>14 days</td>
+                  <td>
+                    <span class="badge green">Healthy</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORECAST -->
+      <h2 class="section-title">Scenario Planning</h2>
+
+      <div class="card">
+        <div class="scenario-grid">
+          <div class="scenario">
+            <h3>Conservative</h3>
+            <div class="scenario-value">$4.19M</div>
+            <small>Lower-confidence pipeline realization</small>
+          </div>
+
+          <div class="scenario">
+            <h3>Base</h3>
+            <div class="scenario-value">$5.83M</div>
+            <small>Weighted pipeline forecast</small>
+          </div>
+
+          <div class="scenario">
+            <h3>Aggressive</h3>
+            <div class="scenario-value">$7.46M</div>
+            <small>High-confidence execution scenario</small>
+          </div>
+        </div>
+
+        <br />
+
+        <p>
+          <strong>Weighted Pipeline Formula:</strong>
+          Σ (Opportunity Value × Stage Probability)
+        </p>
+      </div>
+
+      <!-- BUSINESS INSIGHTS -->
+      <h2 class="section-title">Key Business Insights</h2>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h3>Pipeline Insight</h3>
+          <p>
+            Proposal is the primary bottleneck, with approximately
+            <strong>$5.51M</strong> of pipeline spending longer than the
+            expected stage benchmark.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Forecast Insight</h3>
+          <p>
+            The base scenario indicates approximately
+            <strong>$5.83M</strong> of weighted forecast revenue, providing a
+            planning baseline for leadership.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Recommended Action</h3>
+          <p>
+            Improve proposal turnaround using standardized templates, pricing
+            approval SLAs and faster legal review.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Management Use</h3>
+          <p>
+            Regional and team-level performance can be monitored to identify
+            underperformance and redirect sales effort.
+          </p>
+        </div>
+      </div>
+
+      <!-- METHODOLOGY -->
+      <h2 class="section-title">Methodology</h2>
+
+      <div class="card">
+        <ol>
+          <li>Clean and standardize CRM opportunity data.</li>
+          <li>Create sales KPIs and funnel metrics.</li>
+          <li>Analyze stage conversion and cycle time.</li>
+          <li>Calculate weighted pipeline forecast.</li>
+          <li>Compare scenarios: conservative, base and aggressive.</li>
+          <li>Identify bottlenecks and regional risks.</li>
+          <li>Present insights through an executive dashboard.</li>
+        </ol>
+      </div>
+
+      <!-- LIMITATIONS -->
+      <h2 class="section-title">Limitations & Future Roadmap</h2>
+
+      <div class="card">
+        <ul>
+          <li>Current dashboard uses synthetic demonstration data.</li>
+          <li>
+            Stage probabilities are reasoned defaults rather than historical
+            CRM-calibrated probabilities.
+          </li>
+          <li>Quota values are demonstration values.</li>
+          <li>
+            Production implementation should connect directly to CRM/API
+            sources.
+          </li>
+          <li>Future versions can use historical stage probabilities.</li>
+          <li>
+            Forecast accuracy can be continuously validated using actual closed
+            revenue.
+          </li>
+          <li>
+            Machine-learning forecasting can be introduced after sufficient
+            historical data is available.
+          </li>
+        </ul>
+      </div>
+
+      <footer>
+        <strong>RevOps360</strong><br />
+        Sales Pipeline & Revenue Forecasting Suite<br />
+        Business Analytics Internship Project<br />
+        Prepared by: Tisha Jangir<br />
+        © 2026 RevOps360 • Synthetic Demo Data
+      </footer>
+    </div>
+
+    <script>
+      /* =========================================================
+   REVOPS360 DASHBOARD DATA
+   Synthetic demonstration dataset
+   ========================================================= */
+
+      const DATA = {
+        regions: ["North", "South", "East", "West"],
+
+        quota: {
+          North: 1.4,
+          South: 1.25,
+          East: 1.1,
+          West: 1.3,
+        },
+
+        actual: {
+          North: 1.32,
+          South: 1.18,
+          East: 0.96,
+          West: 1.21,
+        },
+
+        teamForecast: {
+          North: 1.55,
+          South: 1.42,
+          East: 1.17,
+          West: 1.69,
+        },
+
+        sourceWinRate: {
+          Referral: {
+            "2025-Q2": 34,
+            "2025-Q3": 36,
+            "2025-Q4": 38,
+            "2026-Q1": 40,
+            "2026-Q2": 42,
+          },
+
+          "Paid Search": {
+            "2025-Q2": 26,
+            "2025-Q3": 28,
+            "2025-Q4": 29,
+            "2026-Q1": 31,
+            "2026-Q2": 33,
+          },
+
+          Partner: {
+            "2025-Q2": 31,
+            "2025-Q3": 33,
+            "2025-Q4": 35,
+            "2026-Q1": 36,
+            "2026-Q2": 38,
+          },
+
+          Organic: {
+            "2025-Q2": 28,
+            "2025-Q3": 30,
+            "2025-Q4": 32,
+            "2026-Q1": 34,
+            "2026-Q2": 35,
+          },
+        },
+
+        funnel: {
+          Created: 1400,
+          Qualification: 895,
+          Proposal: 575,
+          Negotiation: 355,
+          "Close Won": 230,
+        },
+      };
+
+      /* =========================================================
+   CHART STORAGE
+   ========================================================= */
+
+      let quotaChart;
+      let forecastChart;
+      let funnelChart;
+      let sourceChart;
+
+      /* =========================================================
+   HELPER FUNCTIONS
+   ========================================================= */
+
+      function getQuarter() {
+        return document.getElementById("quarterFilter").value;
+      }
+
+      function getView() {
+        return document.getElementById("viewFilter").value;
+      }
+
+      /* =========================================================
+   QUOTA / PERFORMANCE CHART
+   ========================================================= */
+
+      function createQuotaChart() {
+        const ctx = document.getElementById("quotaChart").getContext("2d");
+
+        const regions = DATA.regions;
+
+        const quotaValues = regions.map((r) => DATA.quota[r]);
+
+        const actualValues = regions.map((r) => DATA.actual[r]);
+
+        if (quotaChart) {
+          quotaChart.destroy();
+        }
+
+        quotaChart = new Chart(ctx, {
+          type: "bar",
+
+          data: {
+            labels: regions,
+
+            datasets: [
+              {
+                label: "Quota ($M)",
+                data: quotaValues,
+              },
+
+              {
+                label: "Actual ($M)",
+                data: actualValues,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                position: "bottom",
+              },
+            },
+
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: {
+                  display: true,
+                  text: "Revenue ($M)",
+                },
+              },
+            },
+          },
+        });
+      }
+
+      /* =========================================================
+   FORECAST VS ACTUAL
+   ========================================================= */
+
+      function createForecastChart() {
+        const ctx = document.getElementById("forecastChart").getContext("2d");
+
+        const labels = DATA.regions;
+
+        const forecast = labels.map((r) => DATA.teamForecast[r]);
+
+        const actual = labels.map((r) => DATA.actual[r]);
+
+        if (forecastChart) {
+          forecastChart.destroy();
+        }
+
+        forecastChart = new Chart(ctx, {
+          type: "bar",
+
+          data: {
+            labels: labels,
+
+            datasets: [
+              {
+                label: "Forecast ($M)",
+                data: forecast,
+              },
+
+              {
+                label: "Actual ($M)",
+                data: actual,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                position: "bottom",
+              },
+            },
+
+            scales: {
+              y: {
+                beginAtZero: true,
+              },
+            },
+          },
+        });
+      }
+
+      /* =========================================================
+   FUNNEL
+   ========================================================= */
+
+      function createFunnelChart() {
+        const ctx = document.getElementById("funnelChart").getContext("2d");
+
+        if (funnelChart) {
+          funnelChart.destroy();
+        }
+
+        funnelChart = new Chart(ctx, {
+          type: "bar",
+
+          data: {
+            labels: Object.keys(DATA.funnel),
+
+            datasets: [
+              {
+                label: "Opportunities",
+                data: Object.values(DATA.funnel),
+              },
+            ],
+          },
+
+          options: {
+            indexAxis: "y",
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+
+            scales: {
+              x: {
+                beginAtZero: true,
+              },
+            },
+          },
+        });
+      }
+
+      /* =========================================================
+   LEAD SOURCE / QUARTER ANALYSIS
+   ========================================================= */
+
+      function createSourceChart() {
+        const ctx = document.getElementById("sourceChart").getContext("2d");
+
+        const quarter = getQuarter();
+
+        const sources = Object.keys(DATA.sourceWinRate);
+
+        const values = sources.map((source) => {
+          if (quarter === "All") {
+            const values = Object.values(DATA.sourceWinRate[source]);
+
+            return values.reduce((a, b) => a + b, 0) / values.length;
+          }
+
+          return DATA.sourceWinRate[source][quarter];
+        });
+
+        if (sourceChart) {
+          sourceChart.destroy();
+        }
+
+        sourceChart = new Chart(ctx, {
+          type: "bar",
+
+          data: {
+            labels: sources,
+
+            datasets: [
+              {
+                label: "Win Rate (%)",
+                data: values,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 50,
+              },
+            },
+          },
+        });
+      }
+
+      /* =========================================================
+   FILTER HANDLING
+   ========================================================= */
+
+      function applyFilters() {
+        const region = document.getElementById("regionFilter").value;
+
+        const view = getView();
+
+        let message = "Executive KPI Overview";
+
+        if (region !== "All") {
+          message += " • " + region;
+        }
+
+        if (view === "team") {
+          message += " • Team View";
+        }
+
+        if (view === "rep") {
+          message += " • Rep View";
+        }
+
+        document.querySelector(".section-title").textContent = message;
+
+        createQuotaChart();
+        createForecastChart();
+        createFunnelChart();
+        createSourceChart();
+      }
+
+      /* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+
+      document
+        .getElementById("regionFilter")
+        .addEventListener("change", applyFilters);
+
+      document
+        .getElementById("viewFilter")
+        .addEventListener("change", applyFilters);
+
+      document
+        .getElementById("quarterFilter")
+        .addEventListener("change", applyFilters);
+
+      /* =========================================================
+   INITIALIZE DASHBOARD
+   ========================================================= */
+
+      createQuotaChart();
+      createForecastChart();
+      createFunnelChart();
+      createSourceChart();
+    </script>
+  </body>
+</html>
+```
